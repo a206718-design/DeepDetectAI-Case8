@@ -2,6 +2,7 @@
 
 **TTTN 3133 — Secure Programming · Case Study 8 · Semester 2, Session 2026/2027**
 
+![CI](https://github.com/a206718-design/DeepDetectAI-Case8/actions/workflows/security-audit.yml/badge.svg)
 ![Course](https://img.shields.io/badge/TTTN%203133-Secure%20Programming-1f4e79)
 ![Case Study](https://img.shields.io/badge/Case%20Study-DeepDetect%20AI-0f766e)
 ![Verification](https://img.shields.io/badge/verification-6%2F6%20checks%20passing-10b981)
