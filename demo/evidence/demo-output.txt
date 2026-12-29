@@ -1,0 +1,47 @@
+========================================================================
+  DeepDetect AI (Case Study 8) — Security Verification Lab (BEFORE/AFTER)
+========================================================================
+
+[FLAW 1] Unsafe ML Model Upload & Pickle Deserialization (CWE-502)
+  BEFORE -> HTTP 200 | RCE_SIMULATED: uid=0(root) gid=0(root)
+  AFTER  -> HTTP 415 | BLOCKED (Unsafe serialization format blocked; only .safetensors is permitted.)
+  EDGE   -> HTTP 415 | RENAMED PICKLE BLOCKED (Pickle opcode stream detected and rejected before deserialization.)
+  VALID  -> HTTP 200 | ACCEPTED (clean_detector.safetensors, tensors=1)
+  [PASS] Flaw 1 verified
+
+[FLAW 2] Broken Object Level Authorization / BOLA (CWE-639)
+  BEFORE -> HTTP 200 | Tenant A leaked Tenant B data: BETA_CONFIDENTIAL_BIOMETRICS_9103
+  AFTER  -> HTTP 404 | DENIED (Forensic report not found. zero biometric bytes leaked)
+  VALID  -> HTTP 200 | Owner accessed own report 9102
+  [PASS] Flaw 2 verified
+
+[FLAW 3] Dynamic SQL Injection in Forensics Media Search (CWE-89)
+  BEFORE -> Leaked 2 rows across query bypass (e.g. ceo_keynote_check.mp4, board_briefing.mp4)
+  AFTER  -> Parameterized query returned 0 rows: []
+  VALID  -> Authorized tenant search returned 1 row(s): ['ceo_keynote_check.mp4']
+  [PASS] Flaw 3 verified
+
+[FLAW 4] Command Injection & Cloud Metadata SSRF in URL Fetcher (CWE-78 / CWE-918)
+  BEFORE -> HTTP 200 | IMDS_SSRF=True, CMD_INJECTION=True
+  AFTER  -> HTTP 400 | BLOCKED (Shell metacharacters are forbidden in URLs.)
+  EDGE   -> HTTP 400 | PRIVATE DNS BLOCKED (Hostname 'rebind.attacker.example' resolved to restricted IP 10.0.0.5.)
+  VALID  -> HTTP 200 | shell=False argv=['ffmpeg', '-nostdin', '-loglevel', 'error', '-i']...
+  [PASS] Flaw 4 verified
+
+[FLAW 5] Broken JWT Signature Verification & Hardcoded Secret (CWE-347 / CWE-798)
+  BEFORE -> HTTP 200 | Forged alg='none' token accepted as role=admin
+  AFTER  -> HTTP 401 | REJECTED (Unsigned JWT rejected.)
+  EDGE   -> HTTP 401 | TAMPERED HS256 REJECTED (InvalidSignatureError: JWT signature verification failed.)
+  VALID  -> HTTP 200 | Verified HS256 JWT for sub=user_101
+  [PASS] Flaw 5 verified
+
+[FLAW 6] Cross-Site Request Forgery on Watermark Policy (CWE-352)
+  BEFORE -> HTTP 200 | Cross-origin POST silently set watermark_enabled=False
+  AFTER  -> HTTP 403 | BLOCKED (Cross-origin request blocked by Origin policy. watermark_enabled=True)
+  EDGE   -> HTTP 403 | BAD CSRF TOKEN BLOCKED (Invalid or missing X-CSRF-Token header.)
+  VALID  -> HTTP 200 | Authorized admin updated watermark_enabled=False
+  [PASS] Flaw 6 verified
+
+========================================================================
+  DEMO RESULT: ALL 6 SECURITY CHECKS PASSED (EXIT STATUS 0)
+========================================================================

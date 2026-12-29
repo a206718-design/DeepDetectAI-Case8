@@ -1,0 +1,8 @@
+services:
+  demo:
+    build: .
+    container_name: deepdetect_case8_demo
+    network_mode: "none"
+    read_only: true
+    tmpfs:
+      - /tmp

@@ -1,0 +1,11 @@
+{
+  "tool": "Gitleaks",
+  "report_type": "triage_summary",
+  "raw_scanner_export": false,
+  "note": "This file is a documented triage summary template, not a raw Gitleaks CLI export. Run 'gitleaks detect --source . --no-git --report-format json --report-path sast/gitleaks-raw-export.json' locally to produce raw scanner output.",
+  "expected_baseline_triage": {
+    "src_leaks": 0,
+    "demo_intentional_leaks": 1,
+    "triage_detail": "Intentional fixture HARDCODED_JWT_SECRET in demo/vulnerable_baseline.py (CWE-798 BEFORE fixture). src/auth_jwt.py reads signing key exclusively from os.environ['DEEPDETECT_JWT_SECRET']."
+  }
+}

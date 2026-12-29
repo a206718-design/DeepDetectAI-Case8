@@ -1,0 +1,16 @@
+{
+  "tool": "Semgrep (p/security-audit)",
+  "report_type": "triage_summary",
+  "raw_scanner_export": false,
+  "note": "This file is a documented triage summary template, not a raw Semgrep CLI export. Run 'semgrep --config p/security-audit --json -o sast/semgrep-raw-export.json src demo' locally or via .github/workflows/security-audit.yml to generate raw scanner output.",
+  "expected_baseline_triage": {
+    "src_findings": 0,
+    "demo_intentional_fixtures": [
+      "pickle.loads() in demo/vulnerable_baseline.py (CWE-502 BEFORE fixture)",
+      "Dynamic SQL f-string in demo/vulnerable_baseline.py (CWE-89 BEFORE fixture)",
+      "Raw ffmpeg f-string command in demo/vulnerable_baseline.py (CWE-78 BEFORE fixture)",
+      "Unverified JWT decode accepting alg='none' in demo/vulnerable_baseline.py (CWE-347 BEFORE fixture)",
+      "Hardcoded secret constant in demo/vulnerable_baseline.py (CWE-798 BEFORE fixture)"
+    ]
+  }
+}

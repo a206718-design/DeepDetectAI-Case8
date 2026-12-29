@@ -1,0 +1,8 @@
+# Core verification lab & AST static audit require ONLY Python 3.10+ standard library.
+# Zero mandatory third-party dependencies.
+#
+# Optional tools for extended external SAST / web service experiments:
+# semgrep>=1.95.0
+# bandit>=1.7.10
+# fastapi>=0.115.0
+# uvicorn>=0.32.0

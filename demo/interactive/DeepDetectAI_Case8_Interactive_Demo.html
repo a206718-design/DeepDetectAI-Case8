@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DeepDetect AI (Case Study 8) — Interactive Security Verification Lab</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg-elev: #0e1526;
+    --card: #111a2e;
+    --card-2: #0c1322;
+    --border: #20304f;
+    --border-bright: #334a78;
+    --text: #e6eefc;
+    --muted: #93a7c7;
+    --dim: #64799c;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --red: #f43f5e;
+    --red-soft: rgba(244, 63, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --purple: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --radius: 14px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.10), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 22px 48px;
+  }
+
+  /* Header */
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: linear-gradient(180deg, rgba(17, 26, 46, 0.96), rgba(12, 19, 34, 0.96));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .shield {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
+  .brand .sub {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #9be2ff;
+  }
+  .pill-badge.green {
+    background: var(--green-soft);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+  }
+  .pill-badge.red {
+    background: var(--red-soft);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+  }
+  .pill-badge.amber {
+    background: var(--amber-soft);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+  }
+
+  .lang-toggle {
+    display: inline-flex;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .lang-toggle button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .lang-toggle button.active {
+    background: var(--accent);
+    color: #061321;
+  }
+
+  /* Navigation Tabs */
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 18px;
+  }
+  nav.tabs button {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--muted);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  nav.tabs button:hover {
+    border-color: var(--border-bright);
+    color: var(--text);
+  }
+  nav.tabs button.active {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.08));
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #e6f6ff;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Notice banner */
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    margin-bottom: 18px;
+    border-radius: 11px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.30);
+    color: #fde68a;
+    font-size: 13px;
+  }
+  .notice code {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fef3c7;
+  }
+
+  /* KPI Strip */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi .label {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .kpi .val {
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .hint {
+    color: var(--dim);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-amber { color: var(--amber); }
+  .c-accent { color: var(--accent); }
+
+  /* Terminal Control Bar */
+  .control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button.btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 9px;
+    padding: 9px 14px;
+    cursor: pointer;
+    border: 1px solid var(--border-bright);
+    background: #17233d;
+    color: var(--text);
+    transition: all 0.14s ease;
+  }
+  button.btn:hover { background: #1e2e4f; }
+  button.btn:active { transform: translateY(1px); }
+  button.btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    border: 0;
+    color: #03151e;
+  }
+  button.btn-primary:hover { filter: brightness(1.08); }
+  button.btn-danger {
+    background: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.5);
+    color: #fecdd3;
+  }
+  button.btn-danger:hover { background: rgba(244, 63, 94, 0.25); }
+  button.btn-safe {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.5);
+    color: #a7f3d0;
+  }
+  button.btn-safe:hover { background: rgba(16, 185, 129, 0.25); }
+  button.btn-edge {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fde68a;
+  }
+  button.btn-edge:hover { background: rgba(245, 158, 11, 0.24); }
+  button.btn-info {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #bae6fd;
+  }
+  button.btn-info:hover { background: rgba(56, 189, 248, 0.24); }
+  button.btn-sm {
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* Terminal box */
+  .terminal-wrap {
+    background: #05080f;
+    border: 1px solid #243554;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .terminal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    background: #0d1424;
+    border-bottom: 1px solid #1e2d48;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ef4444; }
+  .dot.y { background: #f59e0b; }
+  .dot.g { background: #10b981; }
+  pre.terminal {
+    margin: 0;
+    padding: 16px 18px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    max-height: 360px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #cbd5e1;
+  }
+  .t-banner { color: #7dd3fc; font-weight: 700; }
+  .t-flaw { color: #f8fafc; font-weight: 700; }
+  .t-before { color: #fb7185; }
+  .t-after { color: #34d399; }
+  .t-edge { color: #fbbf24; }
+  .t-valid { color: #38bdf8; }
+  .t-pass { color: #10b981; font-weight: 700; }
+
+  /* Mode Switch */
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .mode-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mode-switch button.active-after {
+    background: var(--green);
+    color: #032116;
+  }
+  .mode-switch button.active-before {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* Flaw Cards Grid */
+  .flaw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 500px) {
+    .flaw-grid { grid-template-columns: 1fr; }
+  }
+  .flaw-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    transition: border-color 0.2s ease;
+  }
+  .flaw-card.status-pass { border-color: rgba(16, 185, 129, 0.55); }
+  .flaw-card.status-vuln { border-color: rgba(244, 63, 94, 0.55); }
+
+  .flaw-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .flaw-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 4px 0 2px;
+  }
+  .flaw-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #17233d;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tag.crit { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+  .tag.high { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+  .tag.med { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+  .tag.slide { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.4); color: #ddd6fe; }
+
+  .flaw-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    border-radius: 9px;
+  }
+  .flaw-input-row label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .flaw-input-row input,
+  .flaw-input-row select {
+    flex: 1;
+    min-width: 140px;
+    background: #080d19;
+    border: 1px solid #26395c;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    outline: none;
+  }
+  .flaw-input-row input:focus,
+  .flaw-input-row select:focus {
+    border-color: var(--accent);
+  }
+
+  .result-box {
+    background: #060a12;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--dim);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    min-height: 68px;
+  }
+  .result-box.r-before { border-left-color: var(--red); background: rgba(244, 63, 94, 0.06); }
+  .result-box.r-after  { border-left-color: var(--green); background: rgba(16, 185, 129, 0.06); }
+  .result-box.r-edge   { border-left-color: var(--amber); background: rgba(245, 158, 11, 0.06); }
+  .result-box.r-valid  { border-left-color: var(--accent); background: rgba(56, 189, 248, 0.06); }
+
+  .result-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  details.code-diff {
+    background: #080d18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 11px;
+  }
+  details.code-diff summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    user-select: none;
+  }
+  .diff-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .diff-pane {
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.45;
+  }
+  .diff-pane.bad { background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.3); color: #fecdd3; }
+  .diff-pane.good { background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); color: #a7f3d0; }
+  .diff-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    margin-bottom: 3px;
+    display: block;
+    opacity: 0.9;
+  }
+
+  /* Tables */
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .panel-card h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+  }
+  .panel-card p.desc {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(8, 13, 25, 0.65);
+  }
+  td code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #9be2ff;
+  }
+  tr:last-child td { border-bottom: 0; }
+
+  /* DFD Diagram */
+  .svg-box {
+    background: #070c17;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    overflow-x: auto;
+  }
+
+  /* Presenter Cards */
+  .script-card {
+    background: #09101f;
+    border: 1px solid var(--border-bright);
+    border-left: 5px solid var(--purple);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .script-card .big-quote {
+    font-size: 18px;
+    line-height: 1.65;
+    color: #f8fafc;
+    margin: 8px 0;
+  }
+  .cheat-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .cheat-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .cheat-chip .num {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .cheat-chip .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .qa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .qa-item {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .qa-item .q {
+    font-weight: 700;
+    font-size: 14px;
+    color: #bae6fd;
+    margin-bottom: 6px;
+  }
+  .qa-item .a {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  footer {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--dim);
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="shield" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.6 8 10.8 4.6-1.2 8-5.7 8-10.8V5.5L12 2z" stroke="#38bdf8" stroke-width="1.8" fill="rgba(16,185,129,0.16)"/>
+          <path d="M8.8 12.2l2.1 2.2 4.5-4.7" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>DeepDetect AI — Security Verification Lab</h1>
+        <div class="sub" data-i18n="subtitle">Case Study 8 · TTTN 3133 Secure Programming (UKM / FTSM) · Interactive Single-File Demo</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill-badge green" id="global-badge">● 6 / 6 CHECKS PASS</span>
+      <span class="pill-badge">100% OFFLINE</span>
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+        <button id="lang-zh" onclick="setLang('zh')">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="active" data-tab="lab" onclick="switchTab('lab')">
+      <span>⚡</span><span data-i18n="tab_lab">Live Interactive Demo</span>
+    </button>
+    <button data-tab="sast" onclick="switchTab('sast')">
+      <span>🔍</span><span data-i18n="tab_sast">SAST &amp; AST Audit</span>
+    </button>
+    <button data-tab="threat" onclick="switchTab('threat')">
+      <span>🛡️</span><span data-i18n="tab_threat">Threat Model (DFD &amp; STRIDE)</span>
+    </button>
+    <button data-tab="presenter" onclick="switchTab('presenter')">
+      <span>🎤</span><span data-i18n="tab_presenter">Member 4 Card &amp; Q&amp;A</span>
+    </button>
+  </nav>
+
+  <!-- TRANSPARENT DISCLAIMER BANNER -->
+  <div class="notice">
+    <span data-i18n="disclaimer">
+      <strong>Lab Note:</strong> Browser-side interactive simulation using synthetic data—mirrors exact outputs of <code>demo/run_verification.py</code> (pure Python 3.10+ stdlib) and <code>sast/ast-static-audit.json</code>. Zero Python/backend required. Lab JWT uses <code>HS256</code> (env secret); production recommendation: <code>RS256</code> / <code>EdDSA</code>.
+    </span>
+    <span class="pill-badge amber" id="watermark-live-pill">watermark_enabled = True</span>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- TAB 1: LIVE INTERACTIVE DEMO                                       -->
+  <!-- ================================================================== -->
+  <section id="tab-lab" class="tab-panel active">
+
+    <!-- KPI strip -->
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label" data-i18n="kpi_flaws">Vulnerabilities Remediated</div>
+        <div class="val c-green" id="kpi-pass">6 / 6</div>
+        <div class="hint" data-i18n="kpi_flaws_h">All checks exit status 0</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="kpi_src">Hardened src/ AST Findings</div>
+        <div class="val c-green">0</div>
+        <div class="hint" data-i18n="kpi_src_h">7 Python files scanned</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="kpi_demo">demo/ Baseline Fixtures</div>
+        <div class="val c-amber">5</div>
+        <div class="hint" data-i18n="kpi_demo_h">Intentional BEFORE findings triaged</div>
+      </div>
+      <div class="kpi">
+        <div class="label" data-i18n="kpi_mode">Active Global Test Mode</div>
+        <div class="val c-accent" id="kpi-mode-text" style="font-size:20px;margin-top:8px;">AFTER (Hardened)</div>
+        <div class="hint" data-i18n="kpi_mode_h">Toggle below or click per-card buttons</div>
+      </div>
+    </div>
+
+    <!-- Global Control Bar -->
+    <div class="control-bar">
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="runAllChecksAnimated()" data-i18n="btn_run_all">▶ Run All 6 Checks (Terminal Demo)</button>
+        <button class="btn" onclick="testAllCards('before')" data-i18n="btn_all_before">Trigger All BEFORE</button>
+        <button class="btn btn-safe" onclick="testAllCards('after')" data-i18n="btn_all_after">Verify All AFTER</button>
+        <button class="btn" onclick="clearTerminal()" data-i18n="btn_clear">Clear Terminal</button>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Global Mode">
+        <button id="mode-before" onclick="setGlobalMode('before')">BEFORE (Vuln)</button>
+        <button id="mode-after" class="active-after" onclick="setGlobalMode('after')">AFTER (Hardened)</button>
+      </div>
+    </div>
+
+    <!-- Simulated Terminal Output -->
+    <div class="terminal-wrap">
+      <div class="terminal-head">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:8px;">cmd / terminal — python run_demo.py (captured demo/evidence/demo-output.txt)</span>
+        </div>
+        <span id="term-exit" class="c-green">EXIT STATUS 0</span>
+      </div>
+      <pre class="terminal" id="terminal-out"></pre>
+    </div>
+
+    <!-- 6 Flaw Interactive Cards -->
+    <div class="flaw-grid" id="flaw-grid"></div>
+
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- TAB 2: SAST & AST AUDIT                                            -->
+  <!-- ================================================================== -->
+  <section id="tab-sast" class="tab-panel">
+    <div class="panel-card">
+      <h2 data-i18n="sast_title">Zero-Dependency AST Static Security Audit (Executed Result)</h2>
+      <p class="desc" data-i18n="sast_desc">
+        Exact snapshot from <code>sast/ast-static-audit.json</code> generated by <code>python sast/run_static_audit.py</code> (Python 3.10+ stdlib).
+        <strong>src/: 7 files scanned, 0 findings.</strong> <strong>demo/vulnerable_baseline.py: 5 intentional BEFORE fixtures triaged.</strong>
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule ID</th>
+              <th>File &amp; Line</th>
+              <th>Severity</th>
+              <th>Detail</th>
+              <th>Triage Disposition</th>
+            </tr>
+          </thead>
+          <tbody id="ast-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 data-i18n="ext_title">External Scanner Reports (Honest Triage Summary Status)</h2>
+      <p class="desc" data-i18n="ext_desc">
+        In the sandbox packaging environment, external binaries (<code>semgrep</code>, <code>gitleaks</code>, <code>bandit</code>) were not installed.
+        Both files below are explicitly labeled <code>"report_type": "triage_summary"</code> and <code>"raw_scanner_export": false</code> in the repository.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Tool</th>
+              <th>Raw Export?</th>
+              <th>Expected Baseline Triage</th>
+              <th>Local Command to Export Raw JSON</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>sast/ast-static-audit.json</code></td>
+              <td>Python stdlib AST audit</td>
+              <td><span class="pill-badge green">true</span></td>
+              <td><code>src/</code>: 0 · <code>demo/</code>: 5 fixtures</td>
+              <td><code>python sast/run_static_audit.py</code></td>
+            </tr>
+            <tr>
+              <td><code>sast/semgrep-report.json</code></td>
+              <td>Semgrep (<code>p/security-audit</code>)</td>
+              <td><span class="pill-badge amber">false (summary)</span></td>
+              <td><code>src/</code>: 0 · <code>demo/</code>: 5 fixtures</td>
+              <td><code>semgrep --config p/security-audit --json -o sast/semgrep-raw-export.json src demo</code></td>
+            </tr>
+            <tr>
+              <td><code>sast/gitleaks-report.json</code></td>
+              <td>Gitleaks</td>
+              <td><span class="pill-badge amber">false (summary)</span></td>
+              <td><code>src/</code>: 0 · <code>demo/</code>: 1 secret (<code>HARDCODED_JWT_SECRET</code>)</td>
+              <td><code>gitleaks detect --source . --no-git --report-format json --report-path sast/gitleaks-raw-export.json</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 data-i18n="lim_title">Known Static Analysis Limitations (Why Runtime Testing Matters)</h2>
+      <p class="desc" data-i18n="lim_desc">
+        Static scanners catch syntax-level bugs and hardcoded secrets, but business-logic and multi-step HTTP vulnerabilities require dynamic verification:
+      </p>
+      <ul style="margin:0;padding-left:20px;font-size:14px;color:var(--text);">
+        <li><strong>Flaw 2 — BOLA (CWE-639):</strong> Missing <code>tenant_id</code> / <code>owner_user_id</code> authorization requires dynamic cross-tenant tests (<code>9103 → 404</code>).</li>
+        <li><strong>Flaw 6 — CSRF (CWE-352):</strong> Ambient cookie trust, <code>Origin</code> checks, and <code>X-CSRF-Token</code> enforcement require runtime HTTP/session tests (<code>→ 403</code>).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- TAB 3: THREAT MODEL (DFD & STRIDE)                                 -->
+  <!-- ================================================================== -->
+  <section id="tab-threat" class="tab-panel">
+    <div class="panel-card">
+      <h2 data-i18n="dfd_title">Data Flow Diagram &amp; Four Trust Boundaries</h2>
+      <p class="desc" data-i18n="dfd_desc">Visual architecture showing where all six flaws occur and where each hardened module mediates access.</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 1120 280" width="100%" role="img" aria-label="DeepDetect AI DFD with 4 Trust Boundaries">
+          <defs>
+            <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <!-- Trust boundary vertical dashed lines -->
+          <line x1="225" y1="22" x2="225" y2="255" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7,6"/>
+          <text x="225" y="16" fill="#fcd34d" font-size="11" font-family="monospace" font-weight="700" text-anchor="middle">TB-1: Client → Gateway</text>
+
+          <line x1="470" y1="22" x2="470" y2="255" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7,6"/>
+          <text x="470" y="16" fill="#fcd34d" font-size="11" font-family="monospace" font-weight="700" text-anchor="middle">TB-2: Gateway → Services</text>
+
+          <line x1="805" y1="22" x2="805" y2="255" stroke="#f59e0b" stroke-width="2" stroke-dasharray="7,6"/>
+          <text x="805" y="16" fill="#fcd34d" font-size="11" font-family="monospace" font-weight="700" text-anchor="middle">TB-3 / TB-4: DB &amp; Egress</text>
+
+          <!-- Node 1: External Client -->
+          <rect x="24" y="88" width="166" height="104" rx="12" fill="#131f38" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="107" y="122" fill="#e6eefc" font-size="14" font-weight="700" text-anchor="middle">External Client</text>
+          <text x="107" y="143" fill="#93a7c7" font-size="11" text-anchor="middle">Tenant A / Tenant B</text>
+          <text x="107" y="161" fill="#fb7185" font-size="11" font-family="monospace" text-anchor="middle">Untrusted Input</text>
+
+          <!-- Arrow 1 -->
+          <line x1="190" y1="140" x2="252" y2="140" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="225" y="218" fill="#fca5a5" font-size="10" font-family="monospace" text-anchor="middle">Flaw 1, 3, 4, 6</text>
+
+          <!-- Node 2: API Gateway -->
+          <rect x="260" y="72" width="176" height="136" rx="12" fill="#131f38" stroke="#10b981" stroke-width="1.8"/>
+          <text x="348" y="106" fill="#e6eefc" font-size="14" font-weight="700" text-anchor="middle">API Gateway</text>
+          <text x="348" y="128" fill="#6ee7b7" font-size="11" font-family="monospace" text-anchor="middle">auth_jwt.py (Flaw 5)</text>
+          <text x="348" y="147" fill="#6ee7b7" font-size="11" font-family="monospace" text-anchor="middle">HS256 env · no 'none'</text>
+          <text x="348" y="168" fill="#6ee7b7" font-size="11" font-family="monospace" text-anchor="middle">watermark_settings.py</text>
+          <text x="348" y="185" fill="#93a7c7" font-size="10" font-family="monospace" text-anchor="middle">Origin + CSRF (Flaw 6)</text>
+
+          <!-- Arrow 2 -->
+          <line x1="436" y1="140" x2="500" y2="140" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Node 3: Python Microservices -->
+          <rect x="508" y="48" width="262" height="184" rx="12" fill="#131f38" stroke="#10b981" stroke-width="1.8"/>
+          <text x="639" y="77" fill="#e6eefc" font-size="14" font-weight="700" text-anchor="middle">Hardened Python Modules (src/)</text>
+          <rect x="526" y="92" width="226" height="28" rx="6" fill="#0b1526" stroke="#243a63"/>
+          <text x="639" y="110" fill="#6ee7b7" font-size="11" font-family="monospace" text-anchor="middle">model_loader.py · .safetensors (415)</text>
+          <rect x="526" y="126" width="226" height="28" rx="6" fill="#0b1526" stroke="#243a63"/>
+          <text x="639" y="144" fill="#6ee7b7" font-size="11" font-family="monospace" text-anchor="middle">forensics_service.py · tenant/uid (404)</text>
+          <rect x="526" y="160" width="226" height="28" rx="6" fill="#0b1526" stroke="#243a63"/>
+          <text x="639" y="178" fill="#6ee7b7" font-size="11" font-family="monospace" text-anchor="middle">media_search.py · param SQL ? (0 rows)</text>
+          <rect x="526" y="194" width="226" height="28" rx="6" fill="#0b1526" stroke="#243a63"/>
+          <text x="639" y="212" fill="#6ee7b7" font-size="11" font-family="monospace" text-anchor="middle">url_fetcher.py · shell=False (400)</text>
+
+          <!-- Arrows to DB & Internet -->
+          <line x1="770" y1="100" x2="844" y2="85" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="770" y1="185" x2="844" y2="195" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Node 4: Tenant DB -->
+          <rect x="852" y="42" width="236" height="86" rx="12" fill="#131f38" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="970" y="74" fill="#e6eefc" font-size="14" font-weight="700" text-anchor="middle">TB-3: Tenant-Scoped DB</text>
+          <text x="970" y="95" fill="#93a7c7" font-size="11" text-anchor="middle">SQLite :memory: (synthetic lab)</text>
+          <text x="970" y="113" fill="#6ee7b7" font-size="10" font-family="monospace" text-anchor="middle">No cross-tenant leak (Flaw 2, 3)</text>
+
+          <!-- Node 5: Outbound Egress / IMDS -->
+          <rect x="852" y="152" width="236" height="86" rx="12" fill="#131f38" stroke="#f43f5e" stroke-width="1.8"/>
+          <text x="970" y="182" fill="#e6eefc" font-size="14" font-weight="700" text-anchor="middle">TB-4: Public HTTPS / IMDS</text>
+          <text x="970" y="203" fill="#fda4af" font-size="11" font-family="monospace" text-anchor="middle">Block 169.254.169.254 / 10.x</text>
+          <text x="970" y="221" fill="#6ee7b7" font-size="10" font-family="monospace" text-anchor="middle">Allow public HTTPS only (Flaw 4)</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 data-i18n="stride_title">STRIDE, Root Cause &amp; Standards Matrix</h2>
+      <p class="desc" data-i18n="stride_desc">Mapped across MITRE CWE, OWASP Top 10 (2021), and Seven Pernicious Kingdoms (matching docs/THREAT_MODEL_SUMMARY.md).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Flaw</th>
+              <th>STRIDE</th>
+              <th>Severity</th>
+              <th>CWE</th>
+              <th>OWASP Top 10 (2021)</th>
+              <th>Seven Pernicious Kingdoms</th>
+              <th>Module</th>
+            </tr>
+          </thead>
+          <tbody id="stride-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- TAB 4: PRESENTER CARD (MEMBER 4 SLIDE 11-12 & Q&A)                 -->
+  <!-- ================================================================== -->
+  <section id="tab-presenter" class="tab-panel">
+    <div class="panel-card">
+      <h2>Member 4 — Slide 11 &amp; 12 Quick Cheatsheet (~45 sec · 84 words)</h2>
+      <p class="desc" data-i18n="pres_desc">Simple vocabulary script aligned with the 4-person split. You only cover Slide 11 &amp; 12 (no terminal coding needed).</p>
+
+      <div class="cheat-chips">
+        <div class="cheat-chip">
+          <div class="num">401</div>
+          <div class="lbl">Fake 'none' JWT token<br/>(Flaw 5)</div>
+        </div>
+        <div class="cheat-chip">
+          <div class="num">404</div>
+          <div class="lbl">Other user's report 9103<br/>(Flaw 2 · no data leaked)</div>
+        </div>
+        <div class="cheat-chip">
+          <div class="num">0 rows</div>
+          <div class="lbl">SQL injection payload<br/>(Flaw 3)</div>
+        </div>
+        <div class="cheat-chip">
+          <div class="num">403</div>
+          <div class="lbl">Bad watermark request<br/>(Flaw 6)</div>
+        </div>
+      </div>
+
+      <div class="script-card" style="margin-top:16px;">
+        <span class="tag slide">SLIDE 11 · 44 WORDS</span>
+        <div class="big-quote">
+          "Thank you, [Member 3]. Slide 11 shows our tests for the other four flaws. Fake 'none' JWT tokens got error <strong>401</strong>. Reading another user's report <strong>9103</strong> got error <strong>404</strong> with no data leaked. SQL injection returned <strong>zero rows</strong>. Bad watermark requests got error <strong>403</strong>."
+        </div>
+      </div>
+
+      <div class="script-card">
+        <span class="tag slide">SLIDE 12 · 40 WORDS</span>
+        <div class="big-quote">
+          "To finish, all six attacks are blocked in our safe lab with fake data. Our code and README guide are ready. Next, we will add this safe code to the real system and keep testing it. Thank you—any questions?"
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2 data-i18n="qa_title">Viva Q&amp;A Quick Reference (For Team Members 1–3)</h2>
+      <div class="qa-grid">
+        <div class="qa-item">
+          <div class="q">Q1: Why safetensors instead of antivirus scanning .pkl files?</div>
+          <div class="a">Python <code>pickle</code> executes code during deserialization and obfuscated payloads can evade scanners. <code>safetensors</code> stores data only, so arbitrary code execution is prevented by design (plus magic-byte <code>0x80</code> check).</div>
+        </div>
+        <div class="qa-item">
+          <div class="q">Q2: Why return HTTP 404 instead of 403 for BOLA (report 9103)?</div>
+          <div class="a">Returning 403 confirms that report 9103 exists for another tenant (ID enumeration). Returning 404 hides existence while leaking zero biometric bytes.</div>
+        </div>
+        <div class="qa-item">
+          <div class="q">Q3: Why HS256 in auth_jwt.py instead of RS256?</div>
+          <div class="a">For zero-dependency Python stdlib portability in the lab, <code>src/auth_jwt.py</code> enforces <code>HS256</code> with a ≥32-byte runtime env secret (<code>DEEPDETECT_JWT_SECRET</code>). For multi-service production, we recommend asymmetric <code>RS256</code> or <code>EdDSA</code> via KMS/Vault.</div>
+        </div>
+        <div class="qa-item">
+          <div class="q">Q4: Does 0 AST findings mean static analysis catches everything?</div>
+          <div class="a">No. Static tools catch code bugs and hardcoded secrets, but logic flaws like BOLA (CWE-639) and CSRF (CWE-352) require runtime tests—that is why we built <code>demo/run_verification.py</code>.</div>
+        </div>
+        <div class="qa-item">
+          <div class="q">Q5: How do you stop both command injection and SSRF in Flaw 4?</div>
+          <div class="a">We reject shell metacharacters, enforce HTTPS-only, block non-public / link-local IPs (including <code>169.254.169.254</code> and IPv4-mapped IPv6) before and after DNS resolution, and invoke FFmpeg via <code>subprocess.run(..., shell=False)</code>. Production should add IP pinning and IMDSv2.</div>
+        </div>
+        <div class="qa-item">
+          <div class="q">Q6: Was this tested on a real live production server?</div>
+          <div class="a">No. All tests ran in an isolated lab using synthetic in-memory data (<code>SQLite :memory:</code>) and a harmless simulated pickle payload. Full production FastAPI integration and fuzzing are listed as next steps.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>DeepDetect AI · Case Study 8 · TTTN 3133 Secure Programming (UKM / FTSM)</span>
+    <span data-i18n="footer_note">Standalone offline HTML demo · Zero external CDNs · Exact mirror of DeepDetectAI_Case8_Project_FULL</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// Verbatim dataset from demo/evidence/demo-output.txt & sast/ast-static-audit.json
+// ---------------------------------------------------------------------------
+const DEMO_LOG_LINES = [
+  { text: "========================================================================", cls: "t-banner" },
+  { text: "  DeepDetect AI (Case Study 8) — Security Verification Lab (BEFORE/AFTER)", cls: "t-banner" },
+  { text: "========================================================================", cls: "t-banner" },
+  { text: "", cls: "" },
+  { text: "[FLAW 1] Unsafe ML Model Upload & Pickle Deserialization (CWE-502)", cls: "t-flaw" },
+  { text: "  BEFORE -> HTTP 200 | RCE_SIMULATED: uid=0(root) gid=0(root)", cls: "t-before" },
+  { text: "  AFTER  -> HTTP 415 | BLOCKED (Unsafe serialization format blocked; only .safetensors is permitted.)", cls: "t-after" },
+  { text: "  EDGE   -> HTTP 415 | RENAMED PICKLE BLOCKED (Pickle opcode stream detected and rejected before deserialization.)", cls: "t-edge" },
+  { text: "  VALID  -> HTTP 200 | ACCEPTED (clean_detector.safetensors, tensors=1)", cls: "t-valid" },
+  { text: "  [PASS] Flaw 1 verified", cls: "t-pass" },
+  { text: "", cls: "" },
+  { text: "[FLAW 2] Broken Object Level Authorization / BOLA (CWE-639)", cls: "t-flaw" },
+  { text: "  BEFORE -> HTTP 200 | Tenant A leaked Tenant B data: BETA_CONFIDENTIAL_BIOMETRICS_9103", cls: "t-before" },
+  { text: "  AFTER  -> HTTP 404 | DENIED (Forensic report not found. zero biometric bytes leaked)", cls: "t-after" },
+  { text: "  VALID  -> HTTP 200 | Owner accessed own report 9102", cls: "t-valid" },
+  { text: "  [PASS] Flaw 2 verified", cls: "t-pass" },
+  { text: "", cls: "" },
+  { text: "[FLAW 3] Dynamic SQL Injection in Forensics Media Search (CWE-89)", cls: "t-flaw" },
+  { text: "  BEFORE -> Leaked 2 rows across query bypass (e.g. ceo_keynote_check.mp4, board_briefing.mp4)", cls: "t-before" },
+  { text: "  AFTER  -> Parameterized query returned 0 rows: []", cls: "t-after" },
+  { text: "  VALID  -> Authorized tenant search returned 1 row(s): ['ceo_keynote_check.mp4']", cls: "t-valid" },
+  { text: "  [PASS] Flaw 3 verified", cls: "t-pass" },
+  { text: "", cls: "" },
+  { text: "[FLAW 4] Command Injection & Cloud Metadata SSRF in URL Fetcher (CWE-78 / CWE-918)", cls: "t-flaw" },
+  { text: "  BEFORE -> HTTP 200 | IMDS_SSRF=True, CMD_INJECTION=True", cls: "t-before" },
+  { text: "  AFTER  -> HTTP 400 | BLOCKED (Shell metacharacters are forbidden in URLs.)", cls: "t-after" },
+  { text: "  EDGE   -> HTTP 400 | PRIVATE DNS BLOCKED (Hostname 'rebind.attacker.example' resolved to restricted IP 10.0.0.5.)", cls: "t-edge" },
+  { text: "  VALID  -> HTTP 200 | shell=False argv=['ffmpeg', '-nostdin', '-loglevel', 'error', '-i']...", cls: "t-valid" },
+  { text: "  [PASS] Flaw 4 verified", cls: "t-pass" },
+  { text: "", cls: "" },
+  { text: "[FLAW 5] Broken JWT Signature Verification & Hardcoded Secret (CWE-347 / CWE-798)", cls: "t-flaw" },
+  { text: "  BEFORE -> HTTP 200 | Forged alg='none' token accepted as role=admin", cls: "t-before" },
+  { text: "  AFTER  -> HTTP 401 | REJECTED (Unsigned JWT rejected.)", cls: "t-after" },
+  { text: "  EDGE   -> HTTP 401 | TAMPERED HS256 REJECTED (InvalidSignatureError: JWT signature verification failed.)", cls: "t-edge" },
+  { text: "  VALID  -> HTTP 200 | Verified HS256 JWT for sub=user_101", cls: "t-valid" },
+  { text: "  [PASS] Flaw 5 verified", cls: "t-pass" },
+  { text: "", cls: "" },
+  { text: "[FLAW 6] Cross-Site Request Forgery on Watermark Policy (CWE-352)", cls: "t-flaw" },
+  { text: "  BEFORE -> HTTP 200 | Cross-origin POST silently set watermark_enabled=False", cls: "t-before" },
+  { text: "  AFTER  -> HTTP 403 | BLOCKED (Cross-origin request blocked by Origin policy. watermark_enabled=True)", cls: "t-after" },
+  { text: "  EDGE   -> HTTP 403 | BAD CSRF TOKEN BLOCKED (Invalid or missing X-CSRF-Token header.)", cls: "t-edge" },
+  { text: "  VALID  -> HTTP 200 | Authorized admin updated watermark_enabled=False", cls: "t-valid" },
+  { text: "  [PASS] Flaw 6 verified", cls: "t-pass" },
+  { text: "", cls: "" },
+  { text: "========================================================================", cls: "t-banner" },
+  { text: "  DEMO RESULT: ALL 6 SECURITY CHECKS PASSED (EXIT STATUS 0)", cls: "t-pass" },
+  { text: "========================================================================", cls: "t-banner" }
+];
+
+const AST_FINDINGS = [
+  { rule: "AST-CWE-798-HARDCODED-SECRET", loc: "demo/vulnerable_baseline.py:16", sev: "CRITICAL", detail: "Hardcoded plaintext credential/secret assigned to 'HARDCODED_JWT_SECRET'.", disp: "Intentional BEFORE fixture (removed in src/auth_jwt.py)" },
+  { rule: "AST-CWE-502-PICKLE", loc: "demo/vulnerable_baseline.py:21", sev: "CRITICAL", detail: "Unsafe pickle.loads() call detected.", disp: "Intentional BEFORE fixture (replaced by .safetensors parser)" },
+  { rule: "AST-CWE-89-DYNAMIC-SQL", loc: "demo/vulnerable_baseline.py:46", sev: "HIGH", detail: "Dynamic SQL string interpolation (f-string) detected.", disp: "Intentional BEFORE fixture (replaced by parameterized ? query)" },
+  { rule: "AST-CWE-78-FFMPEG-CMDSTR", loc: "demo/vulnerable_baseline.py:58", sev: "HIGH", detail: "Unsanitized shell command string built for ffmpeg via f-string.", disp: "Intentional BEFORE fixture (replaced by shell=False + SSRF filter)" },
+  { rule: "AST-CWE-347-UNVERIFIED-JWT", loc: "demo/vulnerable_baseline.py:67", sev: "CRITICAL", detail: "JWT payload decoded without signature verification or alg allowlist.", disp: "Intentional BEFORE fixture (replaced by HS256 allowlist check)" }
+];
+
+const STRIDE_ROWS = [
+  { id: 1, name: "Unsafe Pickle Model Deserialization", stride: "T, E, I", sev: "Critical", cwe: "CWE-502", owasp: "A08: Software & Data Integrity", pk: "Input Validation & Representation", mod: "src/model_loader.py" },
+  { id: 2, name: "Broken Object Level Authorization (BOLA)", stride: "I, E", sev: "High", cwe: "CWE-639", owasp: "A01: Broken Access Control", pk: "Security Features", mod: "src/forensics_service.py" },
+  { id: 3, name: "Dynamic SQL Injection in Media Search", stride: "I, T", sev: "High", cwe: "CWE-89", owasp: "A03: Injection", pk: "Input Validation & Representation", mod: "src/media_search.py" },
+  { id: 4, name: "Command Injection & Cloud Metadata SSRF", stride: "T, I, E", sev: "High", cwe: "CWE-78 / CWE-918", owasp: "A03: Injection / A10: SSRF", pk: "Input Validation & Representation", mod: "src/url_fetcher.py" },
+  { id: 5, name: "Broken JWT Verification & Hardcoded Secret", stride: "S, E, I", sev: "Critical", cwe: "CWE-347 / CWE-798", owasp: "A02: Crypto / A07: Auth Failures", pk: "Security Features / Code Quality", mod: "src/auth_jwt.py" },
+  { id: 6, name: "Watermark Settings CSRF", stride: "T, S", sev: "Medium-High", cwe: "CWE-352", owasp: "A01: Broken Access Control", pk: "Security Features", mod: "src/watermark_settings.py" }
+];
+
+const I18N = {
+  en: {
+    subtitle: "Case Study 8 · TTTN 3133 Secure Programming (UKM / FTSM) · Interactive Single-File Demo",
+    tab_lab: "Live Interactive Demo",
+    tab_sast: "SAST & AST Audit",
+    tab_threat: "Threat Model (DFD & STRIDE)",
+    tab_presenter: "Member 4 Card & Q&A",
+    disclaimer: "<strong>Lab Note:</strong> Browser-side interactive simulation using synthetic data—mirrors exact outputs of <code>demo/run_verification.py</code> (pure Python 3.10+ stdlib) and <code>sast/ast-static-audit.json</code>. Zero Python/backend required. Lab JWT uses <code>HS256</code> (env secret); production recommendation: <code>RS256</code> / <code>EdDSA</code>.",
+    kpi_flaws: "Vulnerabilities Remediated",
+    kpi_flaws_h: "All checks exit status 0",
+    kpi_src: "Hardened src/ AST Findings",
+    kpi_src_h: "7 Python files scanned",
+    kpi_demo: "demo/ Baseline Fixtures",
+    kpi_demo_h: "Intentional BEFORE findings triaged",
+    kpi_mode: "Active Global Test Mode",
+    kpi_mode_h: "Toggle below or click per-card buttons",
+    btn_run_all: "▶ Run All 6 Checks (Terminal Demo)",
+    btn_all_before: "Trigger All BEFORE",
+    btn_all_after: "Verify All AFTER",
+    btn_clear: "Clear Terminal",
+    sast_title: "Zero-Dependency AST Static Security Audit (Executed Result)",
+    sast_desc: "Exact snapshot from <code>sast/ast-static-audit.json</code> generated by <code>python sast/run_static_audit.py</code> (Python 3.10+ stdlib). <strong>src/: 7 files scanned, 0 findings.</strong> <strong>demo/vulnerable_baseline.py: 5 intentional BEFORE fixtures triaged.</strong>",
+    ext_title: "External Scanner Reports (Honest Triage Summary Status)",
+    ext_desc: "In the sandbox packaging environment, external binaries (<code>semgrep</code>, <code>gitleaks</code>, <code>bandit</code>) were not installed. Both files below are explicitly labeled <code>\"report_type\": \"triage_summary\"</code> and <code>\"raw_scanner_export\": false</code>.",
+    lim_title: "Known Static Analysis Limitations (Why Runtime Testing Matters)",
+    lim_desc: "Static scanners catch syntax-level bugs and hardcoded secrets, but business-logic and multi-step HTTP vulnerabilities require dynamic verification:",
+    dfd_title: "Data Flow Diagram & Four Trust Boundaries",
+    dfd_desc: "Visual architecture showing where all six flaws occur and where each hardened module mediates access.",
+    stride_title: "STRIDE, Root Cause & Standards Matrix",
+    stride_desc: "Mapped across MITRE CWE, OWASP Top 10 (2021), and Seven Pernicious Kingdoms (matching docs/THREAT_MODEL_SUMMARY.md).",
+    pres_desc: "Simple vocabulary script aligned with the 4-person split. You only cover Slide 11 & 12 (no terminal coding needed).",
+    qa_title: "Viva Q&A Quick Reference (For Team Members 1–3)",
+    footer_note: "Standalone offline HTML demo · Zero external CDNs · Exact mirror of DeepDetectAI_Case8_Project_FULL"
+  },
+  zh: {
+    subtitle: "案例 8 · TTTN 3133 安全编程 (UKM / FTSM) · 免装环境单文件交互演示页",
+    tab_lab: "交互式现场演示",
+    tab_sast: "SAST 与 AST 审计",
+    tab_threat: "威胁建模 (DFD & STRIDE)",
+    tab_presenter: "Member 4 演讲卡与 Q&A",
+    disclaimer: "<strong>实验说明：</strong> 本页为浏览器端离线模拟（合成数据），输出与 <code>demo/run_verification.py</code>（纯 Python 标准库）和 <code>sast/ast-static-audit.json</code> 严格一致，免装 Python 即可点击演示。实验 JWT 使用 <code>HS256</code>（环境变量密钥）；生产建议升级为 <code>RS256</code> / <code>EdDSA</code>。",
+    kpi_flaws: "已修复验证漏洞",
+    kpi_flaws_h: "全部 6 项退出码均为 0",
+    kpi_src: "加固版 src/ AST 警报",
+    kpi_src_h: "已扫描 7 个 Python 文件",
+    kpi_demo: "demo/ 基准对照警报",
+    kpi_demo_h: "刻意保留的 BEFORE 对照项",
+    kpi_mode: "当前全局演示模式",
+    kpi_mode_h: "可全局切换，也可在每张卡片单独点测",
+    btn_run_all: "▶ 一键模拟运行全部 6 项 (终端动画)",
+    btn_all_before: "全部切到攻击成功 (BEFORE)",
+    btn_all_after: "全部验证拦截成功 (AFTER)",
+    btn_clear: "清空终端",
+    sast_title: "零依赖 Python AST 静态安全审计（实测结果）",
+    sast_desc: "直接同步自 <code>sast/ast-static-audit.json</code>（<code>python sast/run_static_audit.py</code> 实跑输出）。<strong>src/ 共 7 个文件：0 警报</strong>；<strong>demo/vulnerable_baseline.py：检出 5 处刻意保留的基准漏洞</strong>。",
+    ext_title: "外部扫描器报告状态（诚实标注）",
+    ext_desc: "打包环境中未安装 <code>semgrep</code>、<code>gitleaks</code> 和 <code>bandit</code>，因此仓库内两份 JSON 均明确标注为 <code>\"report_type\": \"triage_summary\"</code> 与 <code>\"raw_scanner_export\": false</code>。",
+    lim_title: "静态扫描盲区说明（为何必须搭配动态测试）",
+    lim_desc: "静态工具擅长抓语法漏洞与硬编码密钥，但业务逻辑和多步 HTTP 权限漏洞需要动态测试验证：",
+    dfd_title: "数据流图 (DFD) 与 4 层信任边界",
+    dfd_desc: "直观展示 6 个漏洞的分布位置及对应加固模块在各边界的校验作用。",
+    stride_title: "STRIDE 威胁矩阵与标准映射",
+    stride_desc: "完整对齐 MITRE CWE、OWASP Top 10 (2021) 与 Seven Pernicious Kingdoms（同 docs/THREAT_MODEL_SUMMARY.md）。",
+    pres_desc: "4 人分工极简版讲稿：你只需要讲 Slide 11–12（无需切屏或跑代码）。",
+    qa_title: "答辩高频 Q&A 速查（供 Member 1–3 主答参考）",
+    footer_note: "纯离线单文件 HTML · 无外部 CDN 依赖 · 完整镜像 DeepDetectAI_Case8_Project_FULL"
+  }
+};
+
+// State
+let currentLang = "en";
+let globalMode = "after";
+let watermarkEnabled = true;
+let termTimer = null;
+
+// Synthetic DB matching demo/run_verification.py
+const FORENSIC_REPORTS = {
+  9102: { report_id: 9102, tenant_id: "tenant_alpha", owner_user_id: "user_101", biometric_summary: "ALPHA_BIOMETRIC_LANDMARKS_9102" },
+  9103: { report_id: 9103, tenant_id: "tenant_beta",  owner_user_id: "user_202", biometric_summary: "BETA_CONFIDENTIAL_BIOMETRICS_9103" }
+};
+const MEDIA_ASSETS = [
+  { media_id: 1, tenant_id: "tenant_alpha", filename: "ceo_keynote_check.mp4", classification: "SYNTHETIC_DETECTED" },
+  { media_id: 2, tenant_id: "tenant_alpha", filename: "board_briefing.mp4",    classification: "AUTHENTIC" },
+  { media_id: 3, tenant_id: "tenant_beta",  filename: "merger_statement_secret.mp4", classification: "SYNTHETIC_DETECTED" }
+];
+
+// Helpers
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, function(ch) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch];
+  });
+}
+
+function updateWatermarkPill() {
+  const pill = document.getElementById("watermark-live-pill");
+  if (!pill) return;
+  pill.textContent = "watermark_enabled = " + (watermarkEnabled ? "True" : "False");
+  pill.className = "pill-badge " + (watermarkEnabled ? "green" : "red");
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById("lang-en").classList.toggle("active", lang === "en");
+  document.getElementById("lang-zh").classList.toggle("active", lang === "zh");
+  const dict = I18N[lang];
+  document.querySelectorAll("[data-i18n]").forEach(function(el) {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.innerHTML = dict[key];
+  });
+  document.getElementById("kpi-mode-text").textContent = globalMode === "after"
+    ? (lang === "zh" ? "AFTER (加固版)" : "AFTER (Hardened)")
+    : (lang === "zh" ? "BEFORE (漏洞基准)" : "BEFORE (Vulnerable)");
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll("nav.tabs button").forEach(function(btn) {
+    btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+  });
+  document.querySelectorAll(".tab-panel").forEach(function(p) {
+    p.classList.toggle("active", p.id === "tab-" + tabId);
+  });
+}
+
+function setGlobalMode(mode) {
+  globalMode = mode;
+  document.getElementById("mode-before").className = mode === "before" ? "active-before" : "";
+  document.getElementById("mode-after").className = mode === "after" ? "active-after" : "";
+  document.getElementById("kpi-mode-text").textContent = mode === "after"
+    ? (currentLang === "zh" ? "AFTER (加固版)" : "AFTER (Hardened)")
+    : (currentLang === "zh" ? "BEFORE (漏洞基准)" : "BEFORE (Vulnerable)");
+  testAllCards(mode);
+}
+
+// Terminal rendering
+function appendTermLine(text, cls) {
+  const pre = document.getElementById("terminal-out");
+  const span = document.createElement("span");
+  if (cls) span.className = cls;
+  span.textContent = text + "\n";
+  pre.appendChild(span);
+  pre.scrollTop = pre.scrollHeight;
+}
+
+function clearTerminal() {
+  if (termTimer) { clearInterval(termTimer); termTimer = null; }
+  document.getElementById("terminal-out").innerHTML = "";
+}
+
+function renderFullTerminalInstant() {
+  clearTerminal();
+  DEMO_LOG_LINES.forEach(function(l) { appendTermLine(l.text, l.cls); });
+  document.getElementById("term-exit").textContent = "EXIT STATUS 0";
+  document.getElementById("term-exit").className = "c-green";
+}
+
+function runAllChecksAnimated() {
+  clearTerminal();
+  const exitEl = document.getElementById("term-exit");
+  exitEl.textContent = "RUNNING...";
+  exitEl.className = "c-amber";
+  let idx = 0;
+  termTimer = setInterval(function() {
+    if (idx >= DEMO_LOG_LINES.length) {
+      clearInterval(termTimer);
+      termTimer = null;
+      exitEl.textContent = "EXIT STATUS 0";
+      exitEl.className = "c-green";
+      testAllCards("after");
+      return;
+    }
+    const line = DEMO_LOG_LINES[idx++];
+    appendTermLine(line.text, line.cls);
+  }, 55);
+}
+
+// ---------------------------------------------------------------------------
+// Card definitions (with real simulation logic + verbatim Before/After diffs)
+// ---------------------------------------------------------------------------
+const FLAWS = [
+  {
+    num: 1,
+    cwe: "CWE-502",
+    sev: "CRITICAL",
+    sevCls: "crit",
+    slide: "Slide 10 · M3",
+    title: "Unsafe ML Model Upload & Pickle RCE",
+    module: "src/model_loader.py",
+    badCode: `def vuln_upload_model(filename, payload):\n    obj = pickle.loads(payload)  # executes __reduce__!\n    return {"status": 200, "deserialized_output": str(obj)}`,
+    goodCode: `if lower_name.endswith(BLOCKED_EXTENSIONS):\n    raise ModelValidationError("...only .safetensors is permitted.", 415)\nif payload[0] == 0x80:  # Pickle magic header\n    raise ModelValidationError("Pickle opcode stream detected...", 415)\n# Strictly parse uint64 header length, JSON, allowed dtypes & data_offsets`,
+    controlsHtml: `
+      <div class="flaw-input-row">
+        <label>payload:</label>
+        <select id="in-f1">
+          <option value="pkl">attacker_model.pkl (pickle 0x80 stream)</option>
+          <option value="spoof">spoofed_model.safetensors (renamed pickle 0x80)</option>
+          <option value="valid">clean_detector.safetensors (valid F32 tensor)</option>
+        </select>
+      </div>`,
+    buttons: [
+      { label: "BEFORE", cls: "btn-danger", action: "f1('before')" },
+      { label: "AFTER", cls: "btn-safe", action: "f1('after')" },
+      { label: "EDGE (Renamed)", cls: "btn-edge", action: "f1('edge')" },
+      { label: "VALID", cls: "btn-info", action: "f1('valid')" }
+    ]
+  },
+  {
+    num: 2,
+    cwe: "CWE-639",
+    sev: "HIGH",
+    sevCls: "high",
+    slide: "Slide 11 · M4",
+    title: "Broken Object Level Authorization (BOLA)",
+    module: "src/forensics_service.py",
+    badCode: `row = conn.execute(\n    "SELECT ... FROM forensic_reports WHERE report_id = ?",\n    (report_id,)  # Missing tenant_id / owner_user_id!\n).fetchone()`,
+    goodCode: `row = conn.execute(\n    "SELECT ... FROM forensic_reports "\n    "WHERE report_id = ? AND tenant_id = ? AND owner_user_id = ?",\n    (parsed_id, authenticated_tenant_id, authenticated_user_id),\n).fetchone()\nif row is None:\n    raise ReportNotFoundError()  # HTTP 404 (prevents enumeration)`,
+    controlsHtml: `
+      <div class="flaw-input-row">
+        <label>caller=tenant_alpha / user_101 · report_id:</label>
+        <select id="in-f2">
+          <option value="9103">9103 (belongs to tenant_beta)</option>
+          <option value="9102">9102 (belongs to tenant_alpha)</option>
+          <option value="9999">9999 (non-existent)</option>
+        </select>
+      </div>`,
+    buttons: [
+      { label: "BEFORE (Leak 9103)", cls: "btn-danger", action: "f2('before')" },
+      { label: "AFTER (404 Block)", cls: "btn-safe", action: "f2('after')" },
+      { label: "VALID (Own 9102)", cls: "btn-info", action: "f2('valid')" }
+    ]
+  },
+  {
+    num: 3,
+    cwe: "CWE-89",
+    sev: "HIGH",
+    sevCls: "high",
+    slide: "Slide 11 · M4",
+    title: "Dynamic SQL Injection in Media Search",
+    module: "src/media_search.py",
+    badCode: `sql = (\n    f"SELECT ... FROM media_assets "\n    f"WHERE tenant_id = '{tenant_id}' AND filename LIKE '%{query}%'"\n)\nrows = conn.execute(sql).fetchall()`,
+    goodCode: `pattern = f"%{_escape_like(cleaned)}%"  # len <= 64, no \\x00\ncursor = conn.execute(\n    "SELECT ... FROM media_assets "\n    "WHERE tenant_id = ? AND filename LIKE ? ESCAPE '\\\\'",\n    (authenticated_tenant_id, pattern),\n)`,
+    controlsHtml: `
+      <div class="flaw-input-row">
+        <label>search_term:</label>
+        <input id="in-f3" type="text" value="' OR '1'='1" />
+      </div>`,
+    buttons: [
+      { label: "BEFORE (SQLi)", cls: "btn-danger", action: "f3('before')" },
+      { label: "AFTER (0 rows)", cls: "btn-safe", action: "f3('after')" },
+      { label: "VALID (ceo_keynote)", cls: "btn-info", action: "f3('valid')" }
+    ]
+  },
+  {
+    num: 4,
+    cwe: "CWE-78 / 918",
+    sev: "HIGH",
+    sevCls: "high",
+    slide: "Slide 10 · M3",
+    title: "Command Injection & Cloud Metadata SSRF",
+    module: "src/url_fetcher.py",
+    badCode: `shell_cmd = f"ffmpeg -i {raw_url} -frames:v 1 /tmp/frame.jpg"\n# No IP filter (allows 169.254.169.254) + raw shell string!`,
+    goodCode: `if any(ch in url for ch in FORBIDDEN_SHELL_CHARS): raise UnsafeUrlError()\nif parsed.scheme != "https": raise UnsafeUrlError()\n# Block RFC 1918, loopback, link-local, IPv4-mapped IPv6 DNS results\ncmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", safe_url, ...]\nsubprocess.run(cmd, shell=False, check=True, timeout=15)`,
+    controlsHtml: `
+      <div class="flaw-input-row">
+        <label>remote_url:</label>
+        <input id="in-f4" type="text" value="http://169.254.169.254/latest/meta-data/; id" />
+      </div>`,
+    buttons: [
+      { label: "BEFORE (SSRF+CMD)", cls: "btn-danger", action: "f4('before')" },
+      { label: "AFTER (400)", cls: "btn-safe", action: "f4('after')" },
+      { label: "EDGE (DNS 10.0.0.5)", cls: "btn-edge", action: "f4('edge')" },
+      { label: "VALID (HTTPS)", cls: "btn-info", action: "f4('valid')" }
+    ]
+  },
+  {
+    num: 5,
+    cwe: "CWE-347 / 798",
+    sev: "CRITICAL",
+    sevCls: "crit",
+    slide: "Slide 11 · M4",
+    title: "Broken JWT Verification & Hardcoded Secret",
+    module: "src/auth_jwt.py",
+    badCode: `HARDCODED_JWT_SECRET = "deepdetect_secret_key_2026"  # CWE-798!\nheader_b64, payload_b64, _ = token.split(".")\npayload = json.loads(b64decode(payload_b64))  # Accepts alg='none'!`,
+    goodCode: `ALLOWED_ALGORITHMS = {"HS256"}  # Prod rec: RS256 / EdDSA via KMS\nsecret = os.environ.get("DEEPDETECT_JWT_SECRET", "")  # len >= 32\nif not sig_b64: raise JwtVerificationError("Unsigned JWT rejected.")\nif alg.lower() == "none" or alg not in ALLOWED_ALGORITHMS: raise ...\nif not hmac.compare_digest(expected_sig, actual_sig): raise ...`,
+    controlsHtml: `
+      <div class="flaw-input-row">
+        <label>token:</label>
+        <select id="in-f5">
+          <option value="none">Forged alg='none' (role=admin, no signature)</option>
+          <option value="tampered">Tampered HS256 JWT (payload altered)</option>
+          <option value="valid">Legit HS256 JWT (sub=user_101, env secret)</option>
+        </select>
+      </div>`,
+    buttons: [
+      { label: "BEFORE (alg=none)", cls: "btn-danger", action: "f5('before')" },
+      { label: "AFTER (401)", cls: "btn-safe", action: "f5('after')" },
+      { label: "EDGE (Tampered)", cls: "btn-edge", action: "f5('edge')" },
+      { label: "VALID (HS256)", cls: "btn-info", action: "f5('valid')" }
+    ]
+  },
+  {
+    num: 6,
+    cwe: "CWE-352",
+    sev: "MED-HIGH",
+    sevCls: "med",
+    slide: "Slide 11 · M4",
+    title: "Watermark Policy CSRF",
+    module: "src/watermark_settings.py",
+    badCode: `def vuln_update_watermark(tenant_id, enabled, policy_store):\n    policy_store[tenant_id] = enabled  # No Origin / CSRF token check!\n    return {"status": 200, "watermark_enabled": enabled}`,
+    goodCode: `if not origin_header or origin_header != allowed_origin:\n    raise CsrfValidationError("Cross-origin request blocked...", 403)\nif not provided_csrf_token or not hmac.compare_digest(\n    session.csrf_token, provided_csrf_token\n): raise CsrfValidationError("Invalid or missing X-CSRF-Token...", 403)\nif session.role != "admin": raise CsrfValidationError(..., 403)`,
+    controlsHtml: `
+      <div class="flaw-input-row">
+        <label>Origin:</label>
+        <select id="in-f6">
+          <option value="evil">https://evil-attacker.example (no CSRF token)</option>
+          <option value="badtok">https://portal.deepdetect.ai (wrong_csrf_token)</option>
+          <option value="valid">https://portal.deepdetect.ai (valid token · admin)</option>
+        </select>
+      </div>`,
+    buttons: [
+      { label: "BEFORE (No CSRF)", cls: "btn-danger", action: "f6('before')" },
+      { label: "AFTER (Origin 403)", cls: "btn-safe", action: "f6('after')" },
+      { label: "EDGE (Token 403)", cls: "btn-edge", action: "f6('edge')" },
+      { label: "VALID (Admin 200)", cls: "btn-info", action: "f6('valid')" }
+    ]
+  }
+];
+
+function renderFlawCards() {
+  const grid = document.getElementById("flaw-grid");
+  grid.innerHTML = FLAWS.map(function(f) {
+    const btns = f.buttons.map(function(b) {
+      return `<button class="btn btn-sm ${b.cls}" onclick="${b.action}">${esc(b.label)}</button>`;
+    }).join("");
+    return `
+      <article class="flaw-card" id="card-f${f.num}">
+        <div class="flaw-top">
+          <div>
+            <div class="flaw-meta">
+              <span class="tag">FLAW ${f.num}</span>
+              <span class="tag">${esc(f.cwe)}</span>
+              <span class="tag ${f.sevCls}">${esc(f.sev)}</span>
+              <span class="tag slide">${esc(f.slide)}</span>
+            </div>
+            <div class="flaw-title">${esc(f.title)}</div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--dim);">${esc(f.module)}</div>
+          </div>
+          <span class="pill-badge green" id="badge-f${f.num}">READY</span>
+        </div>
+        ${f.controlsHtml}
+        <div class="btn-group">${btns}</div>
+        <div class="result-box" id="res-f${f.num}">Click a button above to test BEFORE vs. AFTER.</div>
+        <details class="code-diff">
+          <summary>View BEFORE vs. AFTER code diff</summary>
+          <div class="diff-grid">
+            <div class="diff-pane bad"><span class="diff-label">BEFORE — demo/vulnerable_baseline.py</span>${esc(f.badCode)}</div>
+            <div class="diff-pane good"><span class="diff-label">AFTER — ${esc(f.module)}</span>${esc(f.goodCode)}</div>
+          </div>
+        </details>
+      </article>
+    `;
+  }).join("");
+}
+
+function setResult(num, mode, httpLabel, badgeText, detailText, cardState) {
+  const box = document.getElementById("res-f" + num);
+  const badge = document.getElementById("badge-f" + num);
+  const card = document.getElementById("card-f" + num);
+  box.className = "result-box r-" + mode;
+  box.innerHTML =
+    `<div class="result-status"><span>${esc(httpLabel)}</span><span>${esc(mode.toUpperCase())}</span></div>` +
+    `<div>${esc(detailText)}</div>`;
+  badge.textContent = badgeText;
+  badge.className = "pill-badge " + (cardState === "vuln" ? "red" : (mode === "edge" ? "amber" : (mode === "valid" ? "" : "green")));
+  card.className = "flaw-card " + (cardState === "vuln" ? "status-vuln" : "status-pass");
+}
+
+// Per-flaw interactive handlers
+function f1(mode) {
+  const sel = document.getElementById("in-f1");
+  if (mode === "before") {
+    sel.value = "pkl";
+    setResult(1, "before", "HTTP 200 | EXPLOIT SUCCEEDED", "VULNERABLE", "RCE_SIMULATED: uid=0(root) gid=0(root) (pickle.loads executed __reduce__ payload)", "vuln");
+  } else if (mode === "edge") {
+    sel.value = "spoof";
+    setResult(1, "edge", "HTTP 415 | RENAMED PICKLE BLOCKED", "PASS (EDGE)", "Pickle opcode stream detected and rejected before deserialization. (leading magic byte 0x80)", "pass");
+  } else if (mode === "valid") {
+    sel.value = "valid";
+    setResult(1, "valid", "HTTP 200 | ACCEPTED", "VALID OK", "ACCEPTED (clean_detector.safetensors, tensors=1) — F32 header & data_offsets verified.", "pass");
+  } else {
+    const val = sel.value;
+    if (val === "pkl") {
+      setResult(1, "after", "HTTP 415 | BLOCKED", "PASS (415)", "Unsafe serialization format blocked; only .safetensors is permitted.", "pass");
+    } else if (val === "spoof") {
+      setResult(1, "edge", "HTTP 415 | RENAMED PICKLE BLOCKED", "PASS (415)", "Pickle opcode stream detected and rejected before deserialization.", "pass");
+    } else {
+      setResult(1, "valid", "HTTP 200 | ACCEPTED", "VALID OK", "ACCEPTED (clean_detector.safetensors, tensors=1)", "pass");
+    }
+  }
+}
+
+function f2(mode) {
+  const sel = document.getElementById("in-f2");
+  if (mode === "before") {
+    sel.value = "9103";
+    setResult(2, "before", "HTTP 200 | DATA LEAKED", "VULNERABLE", "Tenant A leaked Tenant B data: BETA_CONFIDENTIAL_BIOMETRICS_9103", "vuln");
+  } else if (mode === "valid") {
+    sel.value = "9102";
+    setResult(2, "valid", "HTTP 200 | AUTHORIZED", "VALID OK", "Owner accessed own report 9102 (ALPHA_BIOMETRIC_LANDMARKS_9102)", "pass");
+  } else {
+    const id = parseInt(sel.value, 10);
+    if (id === 9102 && mode !== "after") {
+      setResult(2, "valid", "HTTP 200 | AUTHORIZED", "VALID OK", "Owner accessed own report 9102", "pass");
+    } else {
+      if (mode === "after" && id === 9102) sel.value = "9103";
+      const target = sel.value;
+      if (target === "9102") {
+        setResult(2, "valid", "HTTP 200 | AUTHORIZED", "VALID OK", "Owner accessed own report 9102", "pass");
+      } else {
+        setResult(2, "after", "HTTP 404 | DENIED", "PASS (404)", "Forensic report not found. zero biometric bytes leaked (prevents ID enumeration).", "pass");
+      }
+    }
+  }
+}
+
+function f3(mode) {
+  const inp = document.getElementById("in-f3");
+  if (mode === "valid") inp.value = "ceo_keynote";
+  if (mode === "before" && inp.value.trim() === "ceo_keynote") inp.value = "' OR '1'='1";
+  const q = inp.value;
+
+  if (mode === "before") {
+    if (q.includes("' OR '1'='1") || q.toLowerCase().includes("or 1=1")) {
+      setResult(3, "before", "SQLI BYPASS | 2 ROWS LEAKED", "VULNERABLE", "Leaked 2 rows across query bypass (e.g. ceo_keynote_check.mp4, board_briefing.mp4) — injected condition broke LIKE predicate.", "vuln");
+    } else {
+      const hits = MEDIA_ASSETS.filter(r => r.tenant_id === "tenant_alpha" && r.filename.toLowerCase().includes(q.trim().toLowerCase()));
+      setResult(3, "before", "UNSAFE F-STRING QUERY | " + hits.length + " ROW(S)", "VULNERABLE", JSON.stringify(hits.map(h => h.filename)) + " (string concatenated — try ' OR '1'='1)", "vuln");
+    }
+    return;
+  }
+
+  if (q.length > 64 || q.includes("\x00")) {
+    setResult(3, "after", "HTTP 400 | REJECTED", "PASS (400)", "InvalidSearchQueryError: query length > 64 or contains null byte.", "pass");
+    return;
+  }
+  const needle = q.trim().toLowerCase();
+  const safeRows = MEDIA_ASSETS.filter(r => r.tenant_id === "tenant_alpha" && r.filename.toLowerCase().includes(needle));
+  if (mode === "valid" || (safeRows.length > 0 && !q.includes("'"))) {
+    setResult(3, "valid", "PARAMETERIZED | " + safeRows.length + " ROW(S)", "VALID OK", "Authorized tenant search returned " + safeRows.length + " row(s): " + JSON.stringify(safeRows.map(r => r.filename)), "pass");
+  } else {
+    if (mode === "after" && safeRows.length > 0) {
+      inp.value = "' OR '1'='1";
+      setResult(3, "after", "PARAMETERIZED | 0 ROWS", "PASS (0 ROWS)", "Parameterized query returned 0 rows: [] (LIKE wildcards escaped, SQL syntax neutralized)", "pass");
+    } else {
+      setResult(3, "after", "PARAMETERIZED | " + safeRows.length + " ROWS", "PASS (0 ROWS)", "Parameterized query returned " + safeRows.length + " rows: " + JSON.stringify(safeRows.map(r => r.filename)), "pass");
+    }
+  }
+}
+
+function isNonPublicIPv4(host) {
+  if (host === "localhost" || host === "metadata.google.internal" || host === "169.254.169.254" || host === "0.0.0.0" || host === "::1") return true;
+  if (/^10\./.test(host) || /^127\./.test(host) || /^169\.254\./.test(host) || /^192\.168\./.test(host)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
+  if (/^\[?::ffff:(10\.|127\.|169\.254\.|192\.168\.)/i.test(host)) return true;
+  return false;
+}
+
+function f4(mode) {
+  const inp = document.getElementById("in-f4");
+  if (mode === "before") {
+    inp.value = "http://169.254.169.254/latest/meta-data/; id";
+    setResult(4, "before", "HTTP 200 | IMDS_SSRF=True, CMD_INJECTION=True", "VULNERABLE", "Constructed unsafe shell: ffmpeg -i http://169.254.169.254/latest/meta-data/; id -frames:v 1 /tmp/frame.jpg", "vuln");
+    return;
+  }
+  if (mode === "edge") {
+    inp.value = "https://rebind.attacker.example/video.mp4";
+    setResult(4, "edge", "HTTP 400 | PRIVATE DNS BLOCKED", "PASS (400)", "Hostname 'rebind.attacker.example' resolved to restricted IP 10.0.0.5.", "pass");
+    return;
+  }
+  if (mode === "valid") {
+    inp.value = "https://cdn.deepdetect.example/sample.mp4";
+    setResult(4, "valid", "HTTP 200 | shell=False", "VALID OK", "shell=False argv=['ffmpeg', '-nostdin', '-loglevel', 'error', '-i']... (resolved 93.184.216.34)", "pass");
+    return;
+  }
+  // mode === 'after': inspect custom input dynamically
+  const url = inp.value.trim();
+  if (!url || /[;&|$`\n\r><\x00]/.test(url)) {
+    setResult(4, "after", "HTTP 400 | BLOCKED", "PASS (400)", "Shell metacharacters are forbidden in URLs.", "pass");
+    return;
+  }
+  let parsed;
+  try { parsed = new URL(url); } catch (e) {
+    setResult(4, "after", "HTTP 400 | BLOCKED", "PASS (400)", "Malformed URL rejected.", "pass");
+    return;
+  }
+  if (parsed.protocol !== "https:") {
+    setResult(4, "after", "HTTP 400 | BLOCKED", "PASS (400)", "Only HTTPS URLs are allowed for remote media verification.", "pass");
+    return;
+  }
+  const host = parsed.hostname.toLowerCase().replace(/\.$/, "");
+  if (isNonPublicIPv4(host) || host.includes("rebind")) {
+    setResult(4, "after", "HTTP 400 | SSRF BLOCKED", "PASS (400)", "Blocked non-public or restricted target host: '" + host + "'.", "pass");
+    return;
+  }
+  setResult(4, "valid", "HTTP 200 | shell=False", "VALID OK", "Validated HTTPS URL -> argv=['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', '" + url + "']", "pass");
+}
+
+function f5(mode) {
+  const sel = document.getElementById("in-f5");
+  if (mode === "before") {
+    sel.value = "none";
+    setResult(5, "before", "HTTP 200 | AUTH BYPASSED", "VULNERABLE", "Forged alg='none' token accepted as role=admin (hardcoded secret in baseline).", "vuln");
+  } else if (mode === "edge") {
+    sel.value = "tampered";
+    setResult(5, "edge", "HTTP 401 | TAMPERED HS256 REJECTED", "PASS (401)", "InvalidSignatureError: JWT signature verification failed.", "pass");
+  } else if (mode === "valid") {
+    sel.value = "valid";
+    setResult(5, "valid", "HTTP 200 | VERIFIED HS256", "VALID OK", "Verified HS256 JWT for sub=user_101 (runtime env secret DEEPDETECT_JWT_SECRET; prod rec: RS256).", "pass");
+  } else {
+    const val = sel.value;
+    if (val === "none") setResult(5, "after", "HTTP 401 | REJECTED", "PASS (401)", "Unsigned JWT rejected. (blocks alg='none' and empty signature)", "pass");
+    else if (val === "tampered") setResult(5, "edge", "HTTP 401 | TAMPERED HS256 REJECTED", "PASS (401)", "InvalidSignatureError: JWT signature verification failed.", "pass");
+    else setResult(5, "valid", "HTTP 200 | VERIFIED HS256", "VALID OK", "Verified HS256 JWT for sub=user_101", "pass");
+  }
+}
+
+function f6(mode) {
+  const sel = document.getElementById("in-f6");
+  if (mode === "before") {
+    sel.value = "evil";
+    watermarkEnabled = false;
+    updateWatermarkPill();
+    setResult(6, "before", "HTTP 200 | CSRF SUCCEEDED", "VULNERABLE", "Cross-origin POST silently set watermark_enabled=False (no Origin / CSRF token check).", "vuln");
+  } else if (mode === "edge") {
+    sel.value = "badtok";
+    watermarkEnabled = true;
+    updateWatermarkPill();
+    setResult(6, "edge", "HTTP 403 | BAD CSRF TOKEN BLOCKED", "PASS (403)", "Invalid or missing X-CSRF-Token header. (watermark_enabled remains True)", "pass");
+  } else if (mode === "valid") {
+    sel.value = "valid";
+    watermarkEnabled = false;
+    updateWatermarkPill();
+    setResult(6, "valid", "HTTP 200 | ADMIN UPDATED", "VALID OK", "Authorized admin updated watermark_enabled=False (SameSite=Strict; Origin & constant-time CSRF valid).", "pass");
+  } else {
+    const val = sel.value;
+    watermarkEnabled = true;
+    updateWatermarkPill();
+    if (val === "evil") {
+      setResult(6, "after", "HTTP 403 | BLOCKED", "PASS (403)", "Cross-origin request blocked by Origin policy. watermark_enabled=True", "pass");
+    } else if (val === "badtok") {
+      setResult(6, "edge", "HTTP 403 | BAD CSRF TOKEN BLOCKED", "PASS (403)", "Invalid or missing X-CSRF-Token header. watermark_enabled=True", "pass");
+    } else {
+      watermarkEnabled = false;
+      updateWatermarkPill();
+      setResult(6, "valid", "HTTP 200 | ADMIN UPDATED", "VALID OK", "Authorized admin updated watermark_enabled=False", "pass");
+    }
+  }
+}
+
+function testAllCards(mode) {
+  if (mode === "before") {
+    f1("before"); f2("before"); f3("before"); f4("before"); f5("before"); f6("before");
+    document.getElementById("kpi-pass").textContent = "0 / 6";
+    document.getElementById("kpi-pass").className = "val c-red";
+    const gb = document.getElementById("global-badge");
+    gb.textContent = "● BEFORE: 6 / 6 EXPLOITED";
+    gb.className = "pill-badge red";
+  } else {
+    f1("after"); f2("after"); f3("after"); f4("after"); f5("after"); f6("after");
+    document.getElementById("kpi-pass").textContent = "6 / 6";
+    document.getElementById("kpi-pass").className = "val c-green";
+    const gb = document.getElementById("global-badge");
+    gb.textContent = "● 6 / 6 CHECKS PASS";
+    gb.className = "pill-badge green";
+  }
+}
+
+function renderTables() {
+  document.getElementById("ast-tbody").innerHTML = AST_FINDINGS.map(function(row) {
+    const sevCls = row.sev === "CRITICAL" ? "crit" : "high";
+    return `
+      <tr>
+        <td><code>${esc(row.rule)}</code></td>
+        <td><code>${esc(row.loc)}</code></td>
+        <td><span class="tag ${sevCls}">${esc(row.sev)}</span></td>
+        <td>${esc(row.detail)}</td>
+        <td>${esc(row.disp)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("stride-tbody").innerHTML = STRIDE_ROWS.map(function(r) {
+    const sCls = r.sev === "Critical" ? "crit" : (r.sev === "High" ? "high" : "med");
+    return `
+      <tr>
+        <td><strong>${r.id}</strong></td>
+        <td>${esc(r.name)}</td>
+        <td><code>${esc(r.stride)}</code></td>
+        <td><span class="tag ${sCls}">${esc(r.sev)}</span></td>
+        <td><code>${esc(r.cwe)}</code></td>
+        <td>${esc(r.owasp)}</td>
+        <td>${esc(r.pk)}</td>
+        <td><code>${esc(r.mod)}</code></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// Init on load
+renderFlawCards();
+renderTables();
+renderFullTerminalInstant();
+testAllCards("after");
+</script>
+</body>
+</html>

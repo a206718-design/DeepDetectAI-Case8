@@ -1,0 +1,53 @@
+name: DeepDetect AI Security Verification & SAST
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run 6-flaw BEFORE vs AFTER verification lab
+        run: python run_demo.py
+
+      - name: Run zero-dependency AST static security check
+        run: python sast/run_static_audit.py
+
+      - name: Run Semgrep on hardened src/ (fail on findings)
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/security-audit
+          target: src/
+
+      - name: Run Semgrep on baseline demo/ (informational triage export)
+        continue-on-error: true
+        run: |
+          pip install semgrep
+          semgrep --config p/security-audit --json -o sast/semgrep-raw-export.json src demo
+
+      - name: Upload verification & SAST artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-audit-artifacts
+          path: |
+            demo/evidence/demo-output.txt
+            sast/ast-static-audit.json
+            sast/semgrep-raw-export.json

@@ -1,0 +1,53 @@
+{
+  "tool": "DeepDetect AST Static Security Audit (Python stdlib)",
+  "raw_scanner_export": true,
+  "summary": {
+    "src_files_scanned": 7,
+    "src_findings": 0,
+    "demo_files_scanned": 1,
+    "demo_findings": 5,
+    "triage_status": "PASS \u2014 Zero static findings in hardened src/. All findings in demo/vulnerable_baseline.py are intentional BEFORE test fixtures."
+  },
+  "src_findings": [],
+  "demo_findings": [
+    {
+      "rule_id": "AST-CWE-798-HARDCODED-SECRET",
+      "file": "demo/vulnerable_baseline.py",
+      "line": 16,
+      "severity": "CRITICAL",
+      "detail": "Hardcoded plaintext credential/secret assigned to 'HARDCODED_JWT_SECRET'."
+    },
+    {
+      "rule_id": "AST-CWE-347-UNVERIFIED-JWT",
+      "file": "demo/vulnerable_baseline.py",
+      "line": 67,
+      "severity": "CRITICAL",
+      "detail": "JWT payload decoded without signature verification or alg allowlist."
+    },
+    {
+      "rule_id": "AST-CWE-502-PICKLE",
+      "file": "demo/vulnerable_baseline.py",
+      "line": 21,
+      "severity": "CRITICAL",
+      "detail": "Unsafe pickle.loads() call detected."
+    },
+    {
+      "rule_id": "AST-CWE-89-DYNAMIC-SQL",
+      "file": "demo/vulnerable_baseline.py",
+      "line": 46,
+      "severity": "HIGH",
+      "detail": "Dynamic SQL string interpolation (f-string) detected."
+    },
+    {
+      "rule_id": "AST-CWE-78-FFMPEG-CMDSTR",
+      "file": "demo/vulnerable_baseline.py",
+      "line": 58,
+      "severity": "HIGH",
+      "detail": "Unsanitized shell command string built for ffmpeg via f-string."
+    }
+  ],
+  "known_static_limitations": [
+    "BOLA / missing tenant_id object authorization (CWE-639) requires dynamic integration testing.",
+    "CSRF Origin and X-CSRF-Token flow enforcement (CWE-352) requires runtime HTTP/session testing."
+  ]
+}
