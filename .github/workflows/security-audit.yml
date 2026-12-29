@@ -31,10 +31,9 @@ jobs:
         run: python sast/run_static_audit.py
 
       - name: Run Semgrep on hardened src/ (fail on findings)
-        uses: semgrep/semgrep-action@v1
-        with:
-          config: p/security-audit
-          target: src/
+        run: |
+          pip install semgrep
+          semgrep --config p/security-audit --error src/
 
       - name: Run Semgrep on baseline demo/ (informational triage export)
         continue-on-error: true
