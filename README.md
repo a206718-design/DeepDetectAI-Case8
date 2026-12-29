@@ -24,6 +24,8 @@ Open the standalone demo directly in a browser — no server or Python runtime n
 demo/interactive/DeepDetectAI_Case8_Interactive_Demo.html
 ```
 
+**Live demo via GitHub Pages:** [a206718-design.github.io/DeepDetectAI-Case8](https://a206718-design.github.io/DeepDetectAI-Case8/)
+
 The page runs six BEFORE/AFTER checks against synthetic data and mirrors the output of `demo/run_verification.py`. It is a browser-side companion to the Python lab, not a live production API.
 
 ![DeepDetect AI interactive security verification demo](docs/images/interactive-demo.png)
